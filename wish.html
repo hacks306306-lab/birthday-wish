@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Birthday Surprise for Tajria</title>
+    <style>
+        :root {
+            --pastel-pink-start: #ffdde1;
+            --pastel-pink-end: #ee9ca7;
+            --golden-glow:#ea9999;
+            --creamy-white: #fdfbfb;
+            --text-color: #815b5b;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--pastel-pink-start), var(--pastel-pink-end));
+            color: var(--text-color);
+        }
+
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .sparkle, .butterfly, .cloud, .petal {
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .sparkle {
+            width: 10px;
+            height: 10px;
+            background: var(--golden-glow);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--golden-glow), 0 0 20px var(--golden-glow);
+            animation: sparkle-anim 1.5s infinite;
+        }
+
+        @keyframes sparkle-anim {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+        }
+
+        .butterfly {
+            width: 50px;
+            height: 50px;
+            background-image: url('https://ibb.co.com/N4HKZsk'); /* Using an external image */
+            background-size: contain;
+            background-repeat: no-repeat;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateX(0) translateY(0) rotate(0deg); }
+            50% { transform: translateX(50vw) translateY(-50vh) rotate(20deg); }
+            100% { transform: translateX(100vw) translateY(0) rotate(0deg); }
+        }
+
+        .cloud {
+            width: 200px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 100px;
+            animation: drift 60s infinite linear;
+        }
+
+        @keyframes drift {
+            0% { transform: translateX(-250px); }
+            100% { transform: translateX(100vw); }
+        }
+
+        .petal {
+            width: 20px;
+            height: 20px;
+            background: #ffb6c1;
+            border-radius: 50% 0;
+            animation: fall 10s infinite linear;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+
+        .popup.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .popup-content {
+            background: var(--creamy-white);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 90%;
+            width: 500px;
+        }
+
+        .golden-text {
+            font-family: 'Great Vibes', cursive;
+            color: var(--golden-glow);
+            text-shadow: 0 0 15px var(--golden-glow), 0 0 25px #ffc107;
+            font-size: 3em;
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px var(--golden-glow), 0 0 20px #ffc107; }
+            to { text-shadow: 0 0 20px var(--golden-glow), 0 0 30px #ffac33; }
+        }
+
+        .popup-button {
+            background-color: var(--golden-glow);
+            color: #333;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-top: 20px;
+            position: relative;
+        }
+
+        .popup-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px var(--golden-glow);
+        }
+
+        .popup-button::after {
+            content: '✨';
+            position: absolute;
+            right: -10px;
+            top: -10px;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+
+        .popup-button:hover::after {
+            opacity: 1;
+            transform: rotate(360deg) scale(1.5);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: #555;
+            margin-top: 10px;
+        }
+
+        .message-container {
+            font-size: 1.1em;
+            line-height: 1.8;
+            height: 250px;
+            overflow-y: auto;
+            text-align: left;
+        }
+
+        .typewriter {
+            overflow: hidden;
+            white-space: pre-wrap;
+            animation: typing 3s steps(40, end);
+        }
+        
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+
+        #continue-icon {
+            font-size: 2em;
+            cursor: pointer;
+            display: none;
+            animation: bounce 2s infinite;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-20px);}
+            60% {transform: translateY(-10px);}
+        }
+
+        #reading-time {
+            font-style: italic;
+            color: #777;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        #final-surprise-popup .popup-content {
+            background: transparent;
+            box-shadow: none;
+        }
+        
+        #final-surprise-text {
+            font-size: 3.5em;
+            color: var(--creamy-white);
+            text-shadow: 0 0 20px #ff007f, 0 0 30px #ff007f;
+        }
+
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            opacity: 0.7;
+            animation: confetti-fall 5s linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            from { transform: translateY(-100px); }
+            to { transform: translateY(100vh); }
+        }
+
+        .balloon {
+            position: absolute;
+            bottom: -150px;
+            width: 100px;
+            height: 120px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            animation: rise 10s ease-out forwards;
+        }
+
+        @keyframes rise {
+            to {
+                transform: translateY(-120vh);
+            }
+        }
+
+        #gift-box {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 20px auto;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 1s;
+        }
+        
+        #gift-box::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #ff577f;
+            border: 3px solid var(--golden-glow);
+            border-radius: 10px;
+        }
+
+        #gift-box::after {
+            content: '🎁';
+            font-size: 100px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        #-box.open {
+            transform: translateY(20px) scale(1.1);
+        }
+
+        .heart {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            background: var(--golden-glow);
+            opacity: 0;
+            transform-origin: 50% 50%;
+            animation: fly-out 4s ease-in-out forwards;
+        }
+
+        .heart::before, .heart::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--golden-glow);
+            border-radius: 50%;
+        }
+
+        .heart::before {
+            left: -10px;
+        }
+        
+        .heart::after {
+            top: -10px;
+        }
+        
+        @keyframes fly-out {
+            0% {
+                transform: translate(-50%, 0) scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--x), var(--y)) scale(1);
+                opacity: 0;
+            }
+        }
+
+        #hidden-surprise-icon {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 3em;
+            cursor: pointer;
+            display: none;
+            animation: bounce 2s infinite;
+            z-index: 2000;
+        }
+
+        #secret-message-popup .popup-content {
+            background: rgba(255,255,255,0.9);
+            border: 2px solid var(--golden-glow);
+        }
+
+        #secret-message-text {
+            font-family: 'Caveat', cursive;
+            font-size: 2em;
+            color: #c92a59;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 600px) {
+            .golden-text {
+                font-size: 2em;
+            }
+            #final-surprise-text {
+                font-size: 2.5em;
+            }
+            .popup-content {
+                padding: 20px;
+            }
+        }
+
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <audio id="birthday-music" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" loop></audio>
+
+    <div class="background-container" id="background-container"></div>
+
+    <!-- Initial Popup -->
+    <div id="initial-popup" class="popup show">
+        <div class="popup-content">
+            <h1 class="golden-text">You’ve received a secret birthday surprise 🎁</h1>
+            <p class="subtitle">Tajria, only for you...</p>
+            <button id="unlock-button" class="popup-button">Click to Unlock</button>
+        </div>
+    </div>
+
+    <!-- First Popup -->
+    <div id="first-popup" class="popup">
+        <div class="popup-content">
+            <h1 class="golden-text">Happy Birthday Tajria 🎉</h1>
+            <button id="thanks-button" class="popup-button">Thanks</button>
+        </div>
+    </div>
+
+    <!-- Second Popup (Main Message) -->
+    <div id="second-popup" class="popup">
+        <div class="popup-content">
+            <div class="message-container" id="message-container">
+                <p id="message-part-1" class="typewriter"></p>
+                <p id="message-part-2"></p>
+                <p id="message-part-3"></p>
+            </div>
+            <div id="continue-icon">❤️</div>
+            <div id="reading-time">Reading time: 0 seconds</div>
+        </div>
+    </div>
+
+    <!-- Final Surprise Popup -->
+    <div id="final-surprise-popup" class="popup">
+        <div class="confetti-container" id="confetti-container"></div>
+        <div class="popup-content">
+            <h1 id="final-surprise-text" class="golden-text">Take Love From Your Brother ❤️</h1>
+            <div id="-box"></div>
+            <div id="hearts-container"></div>
+        </div>
+    </div>
+
+    <!-- Hidden Surprise -->
+    <div id="hidden-surprise-icon">💖</div>
+    <div id="secret-message-popup" class="popup">
+        <div class="popup-content">
+            <p id="secret-message-text">"You are one of the most special people in my life. — From Your Brother"</p>
+            <button id="close-secret-button" class="popup-button">❤️</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const backgroundContainer = document.getElementById('background-container');
+            const initialPopup = document.getElementById('initial-popup');
+            const unlockButton = document.getElementById('unlock-button');
+            const firstPopup = document.getElementById('first-popup');
+            const thanksButton = document.getElementById('thanks-button');
+            const secondPopup = document.getElementById('second-popup');
+            const messageContainer = document.getElementById('message-container');
+            const messagePart1 = document.getElementById('message-part-1');
+            const messagePart2 = document.getElementById('message-part-2');
+            const messagePart3 = document.getElementById('message-part-3');
+            const continueIcon = document.getElementById('continue-icon');
+            const readingTimeEl = document.getElementById('reading-time');
+            const finalSurprisePopup = document.getElementById('final-surprise-popup');
+            const Box = document.getElementById('-box');
+            const hiddenSurpriseIcon = document.getElementById('hidden-surprise-icon');
+            const secretMessagePopup = document.getElementById('secret-message-popup');
+            const closeSecretButton = document.getElementById('close-secret-button');
+            const birthdayMusic = document.getElementById('birthday-music');
+
+            let readingTime = 0;
+            let readingInterval;
+            let messagePart = 1;
+
+            const messages = {
+                part1: "Happy Birthday, Tajria! On this special day, I wish you all the happiness in the universe. You have a smile that can light up any room and a heart made of pure gold. May your day be as radiant and beautiful as you are.",
+                part2: "More than just a name, you are like a sister to me. We've shared so many moments, so much laughter, and supported each other through everything. Your presence in my life is a  I cherish every single day. Thank you for being you.",
+                part3: "As you step into another year, may it be filled with endless blessings, love, and success. May all your dreams take flight and your heart always be full. Sending you all my love and prayers. Happy Birthday once again!"
+            };
+
+            // Background animations
+            function createBackgroundElements() {
+                // Sparkles
+                for (let i = 0; i < 30; i++) {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'sparkle';
+                    sparkle.style.left = `${Math.random() * 100}vw`;
+                    sparkle.style.top = `${Math.random() * 100}vh`;
+                    sparkle.style.animationDelay = `${Math.random() * 1.5}s`;
+                    backgroundContainer.appendChild(sparkle);
+                }
+                // Butterflies
+                for (let i = 0; i < 3; i++) {
+                    const butterfly = document.createElement('div');
+                    butterfly.className = 'butterfly';
+                    butterfly.style.top = `${Math.random() * 80}vh`;
+                    butterfly.style.animationDelay = `${Math.random() * 20}s`;
+                    backgroundContainer.appendChild(butterfly);
+                }
+                // Clouds
+                for (let i = 0; i < 5; i++) {
+                    const cloud = document.createElement('div');
+                    cloud.className = 'cloud';
+                    cloud.style.top = `${Math.random() * 30}vh`;
+                    cloud.style.animationDelay = `${Math.random() * 60}s`;
+                    backgroundContainer.appendChild(cloud);
+                }
+                // Petals
+                 for (let i = 0; i < 50; i++) {
+                    const petal = document.createElement('div');
+                    petal.className = 'petal';
+                    petal.style.left = `${Math.random() * 100}vw`;
+                    petal.style.animationDelay = `${Math.random() * 10}s`;
+                     petal.style.animationDuration = `${5 + Math.random() * 5}s`;
+                    backgroundContainer.appendChild(petal);
+                }
+            }
+            createBackgroundElements();
+            
+            // --- Event Listeners ---
+            
+            unlockButton.addEventListener('click', () => {
+                birthdayMusic.play();
+                initialPopup.classList.remove('show');
+                setTimeout(() => firstPopup.classList.add('show'), 500);
+            });
+
+            thanksButton.addEventListener('click', () => {
+                firstPopup.classList.remove('show');
+                setTimeout(() => {
+                    secondPopup.classList.add('show');
+                    startTypewriter(messagePart1, messages.part1, () => {
+                        startReadingTimer();
+                        continueIcon.style.display = 'block';
+                    });
+                }, 500);
+            });
+            
+            continueIcon.addEventListener('click', () => {
+                messagePart++;
+                continueIcon.style.display = 'none';
+
+                if (messagePart === 2) {
+                    typeNextPart(messagePart2, messages.part2);
+                } else if (messagePart === 3) {
+                    typeNextPart(messagePart3, messages.part3, () => {
+                        // All messages shown, prepare for final surprise
+                        clearInterval(readingInterval);
+                        setTimeout(showFinalSurprise, 3000);
+                    });
+                }
+            });
+            
+            giftBox.addEventListener('click', () => {
+                if(giftBox.classList.contains('open')) return;
+                giftBox.classList.add('open');
+                releaseHearts();
+                setTimeout(() => {
+                    hiddenSurpriseIcon.style.display = 'block';
+                }, 4000);
+            });
+
+            hiddenSurpriseIcon.addEventListener('click', () => {
+                secretMessagePopup.classList.add('show');
+            });
+
+            closeSecretButton.addEventListener('click', () => {
+                secretMessagePopup.classList.remove('show');
+            });
+
+            // --- Core Functions ---
+
+            function startReadingTimer() {
+                readingInterval = setInterval(() => {
+                    readingTime++;
+                    readingTimeEl.textContent = `Reading time: ${readingTime} seconds`;
+                }, 1000);
+            }
+
+            function startTypewriter(element, text, callback) {
+                element.textContent = '';
+                let i = 0;
+                function type() {
+                    if (i < text.length) {
+                        element.textContent += text.charAt(i);
+                        i++;
+                        setTimeout(type, 50);
+                    } else if (callback) {
+                        callback();
+                    }
+                }
+                type();
+            }
+            
+            function typeNextPart(element, text, callback) {
+                element.style.display = 'block'; // Make it visible before typing
+                startTypewriter(element, text, () => {
+                    if(callback) {
+                        callback();
+                    } else {
+                        continueIcon.style.display = 'block';
+                    }
+                });
+            }
+
+            function showFinalSurprise() {
+                secondPopup.classList.remove('show');
+                setTimeout(() => {
+                    finalSurprisePopup.classList.add('show');
+                    triggerConfetti();
+                    triggerBalloons();
+                }, 500);
+            }
+            
+            function triggerConfetti() {
+                const container = document.getElementById('confetti-container');
+                for (let i = 0; i < 150; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = `${Math.random() * 100}vw`;
+                    confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 70%)`;
+                    confetti.style.animationDelay = `${Math.random() * 2}s`;
+                    container.appendChild(confetti);
+                }
+            }
+
+            function triggerBalloons() {
+                const container = finalSurprisePopup.querySelector('.popup-content');
+                const balloonColors = ['#ffadad', '#ffd6a5', '#fdffb6', '#caffbf', '#a0c4ff'];
+                for (let i = 0; i < 5; i++) {
+                    const balloon = document.createElement('div');
+                    balloon.className = 'balloon';
+                    balloon.style.left = `${10 + i * 20}%`;
+                    /* Simple balloon image */
+                    balloon.style.filter = `hue-rotate(${i*60}deg)`;
+                    balloon.style.animationDelay = `${i * 0.5}s`;
+                    container.appendChild(balloon);
+                }
+            }
+            
+            function releaseHearts() {
+                const container = document.getElementById('hearts-container');
+                for (let i = 0; i < 30; i++) {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    const angle = Math.random() * 360;
+                    const distance = Math.random() * 200 + 100;
+                    heart.style.setProperty('--x', `${Math.cos(angle) * distance}px`);
+                    heart.style.setProperty('--y', `${-Math.abs(Math.sin(angle) * distance)}px`);
+                    heart.style.animationDelay = `${Math.random() * 1}s`;
+                    container.appendChild(heart);
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
